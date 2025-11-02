@@ -1,18 +1,13 @@
-import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
-import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-export const users = pgTable("users", {
-  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+export const productSchema = z.object({
+  id: z.string(),
+  name: z.string().min(1, "Product name is required"),
+  quantity: z.number().int().min(0, "Quantity cannot be negative"),
+  price: z.number().min(0, "Price cannot be negative"),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
-});
+export const insertProductSchema = productSchema.omit({ id: true });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
-export type User = typeof users.$inferSelect;
+export type Product = z.infer<typeof productSchema>;
+export type InsertProduct = z.infer<typeof insertProductSchema>;
